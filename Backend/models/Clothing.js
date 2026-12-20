@@ -5,17 +5,30 @@ const clothingSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 120
     },
 
     category: {
         type: String,
-        required: true
+        required: true,
+        enum: ["Tops", "Bottoms", "Outerwear", "Shoes", "Accessories"]
     },
 
     description: {
         type: String,
+        default: "",
+        maxlength: 1000
+    },
+
+    imageUrl: {
+        type: String,
         default: ""
+    },
+
+    imageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        default: null
     },
 
     status: {
@@ -26,6 +39,19 @@ const clothingSchema = new mongoose.Schema({
 
     wearCount: {
         type: Number,
+        default: 0
+    },
+
+    wearsBeforeWash: {
+        type: Number,
+        min: 1,
+        max: 100,
+        default: 3
+    },
+
+    wearsSinceWash: {
+        type: Number,
+        min: 0,
         default: 0
     },
 

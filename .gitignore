@@ -1,0 +1,28 @@
+# Local environment files; keep only the example templates in version control.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated frontend output.
+node_modules/
+**/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+
+# Local uploads, logs, and editor/system files.
+Backend/uploads/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# CodeZero work artifacts are local to the checkout.
+.code0/

@@ -1,16 +1,27 @@
-# React + Vite
+# Wear Wisely frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React/Vite client for Wear Wisely. It displays the clothing dashboard and searchable wardrobe, submits clothing CRUD requests with Axios, and sends optional images as multipart form data in the `image` field.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repository root:
 
-## React Compiler
+```sh
+npm --prefix Frontend ci
+npm --prefix Frontend run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+By default, the client calls `http://localhost:5000/api/clothes`. To use another backend, create a local `Frontend/.env` with:
 
-## Expanding the Oxlint configuration
+```env
+VITE_API_URL=http://localhost:5000/api/clothes
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+See the root [README](../README.md) for backend setup, MongoDB/GridFS configuration, API routes, test commands, and security notes.
+
+## Checks
+
+```sh
+npm --prefix Frontend run lint
+npm --prefix Frontend run build
+```
