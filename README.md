@@ -154,6 +154,10 @@ Wear-Wisely/
 │   ├── package.json
 │   └── README.md
 │
+├── screenshots/
+│   ├── dashboard.png
+│   └── wardrobe.png
+│
 ├── .gitignore
 └── README.md
 ```
@@ -219,7 +223,17 @@ cd Frontend
 npm install
 ```
 
-## 7. Running the Application
+## 7. Screenshots
+
+### Dashboard
+
+![Wear Wisely Dashboard](screenshots/dashboard.png)
+
+### My Wardrobe
+
+![Wear Wisely My Wardrobe page](screenshots/wardrobe.png)
+
+## 8. Running the Application
 
 You need to run the backend and frontend separately.
 
@@ -259,7 +273,7 @@ http://localhost:5173
 
 Open the frontend URL in your browser to use Wear Wisely.
 
-## 8. API Overview
+## 9. API Overview
 
 The backend exposes REST API routes under:
 
@@ -280,7 +294,7 @@ Image uploads use `multipart/form-data` with the field name `image`.
 
 The backend also supports the existing legacy `/uploads` image paths.
 
-## 9. Smart Wear-Cycle Logic
+## 10. Smart Wear-Cycle Logic
 
 One of the main features of Wear Wisely is its configurable washing-cycle tracking.
 
@@ -296,7 +310,7 @@ For example:
 
 This helps users track clothing usage and washing requirements more effectively.
 
-## 10. Testing and Quality Checks
+## 11. Testing and Quality Checks
 
 The project was reviewed and tested during development using Code0 and Node.js testing tools.
 
@@ -346,7 +360,7 @@ The production build output is generated in the Frontend `dist` directory.
 - Browser testing at desktop and mobile sizes remains to be performed.
 - Mock-based tests do not verify real database availability or persistence.
 
-## 11. Demonstration
+## 12. Demonstration
 
 The application can be demonstrated locally using the following workflow:
 
@@ -365,7 +379,7 @@ The application can be demonstrated locally using the following workflow:
 
 **Hosted demonstration:** Not currently available. The application is intended to be run locally.
 
-## 12. AI Development Experience – Code0
+## 13. AI Development Experience – Code0
 
 Code0 was used as an AI coding assistant during the development of Wear Wisely.
 
@@ -433,7 +447,7 @@ Through this development process, I gained experience in:
 - Reviewing AI-generated code instead of accepting changes blindly.
 - Managing project files using Git and GitHub.
 
-## 13. Known Limitations and Future Improvements
+## 14. Known Limitations and Future Improvements
 
 ### Current Limitations
 
@@ -453,7 +467,7 @@ Through this development process, I gained experience in:
 - Advanced wardrobe analytics.
 - Secure deployment and production database configuration.
 
-## 14. Security Notes
+## 15. Security Notes
 
 - Environment variables are used for database and server configuration.
 - `.env` files and generated dependencies are excluded through Git ignore rules.
@@ -461,7 +475,7 @@ Through this development process, I gained experience in:
 - The backend validates request data and database identifiers.
 - The application currently has no authentication or user-level authorization and should not be exposed as a public production service.
 
-## 15. Author
+## 16. Author
 
 **Developed by:** Ankita Sawant
 
