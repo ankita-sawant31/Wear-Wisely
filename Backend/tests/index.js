@@ -69,6 +69,7 @@ test("clothing model has compatible defaults and validation", async () => {
 
 test("connectDB requires MONGO_URI and returns the existing connection when ready", async (t) => {
     const originalUri = process.env.MONGO_URI;
+    const originalMongoDbUri = process.env.MONGODB_URI;
     const originalReadyState = mongoose.connection.readyState;
     const originalConnect = mongoose.connect;
     let connectCalls = 0;
@@ -77,16 +78,28 @@ test("connectDB requires MONGO_URI and returns the existing connection when read
         Object.defineProperty(mongoose.connection, "readyState", { configurable: true, value: originalReadyState });
         if (originalUri === undefined) delete process.env.MONGO_URI;
         else process.env.MONGO_URI = originalUri;
+        if (originalMongoDbUri === undefined) delete process.env.MONGODB_URI;
+        else process.env.MONGODB_URI = originalMongoDbUri;
     });
 
     delete process.env.MONGO_URI;
-    await assert.rejects(connectDB(), /MONGO_URI is required/);
+    delete process.env.MONGODB_URI;
+    await assert.rejects(connectDB(), /MONGO_URI or MONGODB_URI is required/);
+
+    process.env.MONGODB_URI = "mongodb://127.0.0.1/alias-mock-only";
+    Object.defineProperty(mongoose.connection, "readyState", { configurable: true, value: 0 });
+    mongoose.connect = async (uri) => {
+        assert.equal(uri, process.env.MONGODB_URI);
+        connectCalls += 1;
+    };
+    await connectDB();
+    assert.equal(connectCalls, 1);
 
     process.env.MONGO_URI = "mongodb://127.0.0.1/mock-only";
     Object.defineProperty(mongoose.connection, "readyState", { configurable: true, value: 1 });
     mongoose.connect = async () => { connectCalls += 1; };
     assert.equal(await connectDB(), mongoose.connection);
-    assert.equal(connectCalls, 0);
+    assert.equal(connectCalls, 1);
 });
 
 test("create validates fields, applies default wear threshold and stores optional image metadata", async (t) => {

@@ -151,8 +151,7 @@ Wear-Wisely/
 │   │   └── main.jsx
 │   │
 │   ├── index.html
-│   ├── package.json
-│   └── README.md
+│   └── package.json
 │
 ├── screenshots/
 │   ├── dashboard.png
@@ -213,6 +212,8 @@ FRONTEND_ORIGIN=http://localhost:5173
 Make sure your local MongoDB server is running before starting the backend.
 
 If you use MongoDB Atlas instead, replace `MONGO_URI` with your own Atlas connection string. Keep your credentials private and never commit your `.env` file.
+
+The backend also accepts `MONGODB_URI` as an alias for `MONGO_URI` to support existing local environment files.
 
 ### Step 3: Frontend Setup
 
