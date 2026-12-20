@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import axios from 'axios'
 import {
   Archive,
@@ -19,6 +19,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/cloth
 const CATEGORIES = ['Tops', 'Bottoms', 'Outerwear', 'Shoes', 'Accessories']
 
 function App() {
+  const [currentSection, setCurrentSection] = useState('dashboard')
   const [clothes, setClothes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,7 +28,15 @@ function App() {
   const [status, setStatus] = useState('All')
   const [modalOpen, setModalOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [form, setForm] = useState({ name: '', category: 'Tops', description: '' })
+  const [form, setForm] = useState({ name: '', category: 'Tops', description: '', wearsBeforeWash: '3' })
+  const [selectedImage, setSelectedImage] = useState(null)
+  const [imagePreview, setImagePreview] = useState('')
+  const [imageError, setImageError] = useState('')
+  const imageInput = useRef(null)
+
+  useEffect(() => () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+  }, [imagePreview])
 
   const loadClothes = async () => {
     try {
@@ -58,15 +67,51 @@ function App() {
     event.preventDefault()
     setSubmitting(true)
     try {
-      const { data } = await axios.post(API_URL, form)
+      const requestBody = new FormData()
+      Object.entries(form).forEach(([key, value]) => requestBody.append(key, value))
+      if (selectedImage) requestBody.append('image', selectedImage)
+
+      const { data } = await axios.post(API_URL, requestBody)
       setClothes((items) => [data, ...items])
-      setForm({ name: '', category: 'Tops', description: '' })
+      setForm({ name: '', category: 'Tops', description: '', wearsBeforeWash: '3' })
+      setSelectedImage(null)
+      setImagePreview('')
+      setImageError('')
+      if (imageInput.current) imageInput.current.value = ''
       setModalOpen(false)
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Could not add this item.')
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const selectImage = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setImageError('Choose a JPG, PNG, or WEBP image.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('The image must be 5 MB or smaller.')
+      event.target.value = ''
+      return
+    }
+
+    setImageError('')
+    setSelectedImage(file)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
+  const removeImage = () => {
+    setSelectedImage(null)
+    setImagePreview('')
+    setImageError('')
+    if (imageInput.current) imageInput.current.value = ''
   }
 
   const updateStatus = async (item, nextStatus) => {
@@ -84,6 +129,15 @@ function App() {
       setClothes((items) => items.map((clothing) => clothing._id === item._id ? data : clothing))
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Could not record this wear.')
+    }
+  }
+
+  const markAsWashed = async (item) => {
+    try {
+      const { data } = await axios.put(`${API_URL}/${item._id}/washed`)
+      setClothes((items) => items.map((clothing) => clothing._id === item._id ? data : clothing))
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Could not mark this item as washed.')
     }
   }
 
@@ -107,6 +161,10 @@ function App() {
           <Plus size={18} /> Add item
         </button>
       </header>
+      <nav className="main-nav" aria-label="Main navigation">
+        <button type="button" className={currentSection === 'dashboard' ? 'active' : ''} onClick={() => setCurrentSection('dashboard')}>Dashboard</button>
+        <button type="button" className={currentSection === 'wardrobe' ? 'active' : ''} onClick={() => setCurrentSection('wardrobe')}>My Wardrobe</button>
+      </nav>
 
       <main>
         {currentSection === 'dashboard' ? (
@@ -156,7 +214,25 @@ function App() {
 
         {error && <div className="alert" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')}><X size={16} /></button></div>}
 
-        <section className="wardrobe">
+        {currentSection === 'dashboard' && (
+          <section className="dashboard-overview">
+            <div className="section-heading">
+              <div>
+                <h2>Dashboard</h2>
+                <p>A quick look at your clothing and laundry.</p>
+              </div>
+              <button type="button" className="secondary-button" onClick={() => setCurrentSection('wardrobe')}>View My Wardrobe</button>
+            </div>
+            <div className="dashboard-stats">
+              <article><span>Total clothes</span><strong>{clothes.length}</strong></article>
+              <article><span>Clean</span><strong>{cleanCount}</strong></article>
+              <article><span>Dirty</span><strong>{dirtyCount}</strong></article>
+              <article><span>Lifetime wears</span><strong>{clothes.reduce((total, item) => total + (item.wearCount || 0), 0)}</strong></article>
+            </div>
+          </section>
+        )}
+
+        {currentSection === 'wardrobe' && <section className="wardrobe">
           <div className="section-heading">
             <div>
               <h2>My clothes</h2>
@@ -208,27 +284,44 @@ function App() {
                       <Trash2 size={16} />
                     </button>
                   </div>
-                  <div className="clothing-icon"><Shirt size={38} /></div>
+                  {item.imageUrl ? (
+                    <img
+                      className="clothing-photo"
+                      src={new URL(item.imageUrl, new URL(API_URL, window.location.origin).origin).href}
+                      alt={item.name}
+                    />
+                  ) : (
+                    <div className="clothing-icon"><Shirt size={38} /></div>
+                  )}
                   <div className="card-content">
                     <span className="category">{item.category}</span>
                     <h3>{item.name}</h3>
                     {item.description && <p>{item.description}</p>}
                     <div className="card-meta">
                       <span>Worn {item.wearCount || 0} times</span>
-                      {item.lastWorn && <span>Last worn {new Date(item.lastWorn).toLocaleDate()} </span>}
+                      <span>
+                        {Math.max((item.wearsBeforeWash || 3) - (item.wearsSinceWash || 0), 0)} wears remaining before washing
+                      </span>
+                      {(item.wearsSinceWash || 0) >= (item.wearsBeforeWash || 3) && (
+                        <strong className="wash-warning">Time to Wash!</strong>
+                      )}
+                      {item.lastWorn && <span>Last worn {new Date(item.lastWorn).toLocaleDateString()}</span>}
                     </div>
                     <div className="card-actions">
-                      <button type="button" className="wear-button" onClick={() => wearClothing(item)}>I wore this</button>
+                      <button type="button" className="wear-button" onClick={() => wearClothing(item)}>Mark as Worn</button>
                       {item.status === 'Clean'
                         ? <button type="button" className="secondary-button" onClick={() => updateStatus(item, 'Dirty')}>Mark dirty</button>
                         : <button type="button" className="secondary-button" onClick={() => updateStatus(item, 'Clean')}>Mark clean</button>}
+                      {(item.status === 'Dirty' || (item.wearsSinceWash || 0) > 0) && (
+                        <button type="button" className="secondary-button washed-button" onClick={() => markAsWashed(item)}>Mark as Washed</button>
+                      )}
                     </div>
                   </div>
                 </article>
               ))}
             </div>
           )}
-        </section>
+        </section>}
       </main>
 
       {modalOpen && (
@@ -241,8 +334,39 @@ function App() {
             <form onSubmit={addClothing}>
               <label>Name<input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="e.g. Blue denim jacket" /></label>
               <label>Category<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>{CATEGORIES.map((name) => <option key={name}>{name}</option>)}</select></label>
+              <label>Wears before washing
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  required
+                  value={form.wearsBeforeWash}
+                  onChange={(event) => setForm({ ...form, wearsBeforeWash: event.target.value })}
+                />
+              </label>
               <label>Description<textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Optional notes" /></label>
-              <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setModalOpen(false)}>Cancel</button><button type="submit" className="add-button" disabled={submitting}>{submitting ? 'Adding...' : 'Add item'}</button></div>
+              <div className="photo-upload">
+                <span className="photo-upload-label">Photo <span>(optional)</span></span>
+                <input
+                  ref={imageInput}
+                  className="photo-input"
+                  id="clothing-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={selectImage}
+                />
+                {imagePreview ? (
+                  <div className="photo-preview">
+                    <img src={imagePreview} alt="Selected clothing preview" />
+                    <button type="button" className="secondary-button" onClick={removeImage}>Remove photo</button>
+                  </div>
+                ) : (
+                  <label className="photo-dropzone" htmlFor="clothing-photo">Choose a JPG, PNG, or WEBP image (max 5 MB)</label>
+                )}
+                {imageError && <p className="photo-error" role="alert">{imageError}</p>}
+              </div>
+              <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setModalOpen(false)}>Cancel</button><button type="submit" className="add-button" disabled={submitting || !!imageError}>{submitting ? 'Adding...' : 'Add item'}</button></div>
             </form>
           </div>
         </div>

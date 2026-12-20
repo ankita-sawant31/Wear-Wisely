@@ -18,6 +18,16 @@ const clothingSchema = new mongoose.Schema({
         default: ""
     },
 
+    imageUrl: {
+        type: String,
+        default: ""
+    },
+
+    imageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        default: null
+    },
+
     status: {
         type: String,
         enum: ["Clean", "Dirty"],
@@ -26,6 +36,19 @@ const clothingSchema = new mongoose.Schema({
 
     wearCount: {
         type: Number,
+        default: 0
+    },
+
+    wearsBeforeWash: {
+        type: Number,
+        min: 1,
+        max: 100,
+        default: 3
+    },
+
+    wearsSinceWash: {
+        type: Number,
+        min: 0,
         default: 0
     },
 
