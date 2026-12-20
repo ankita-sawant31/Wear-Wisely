@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import {
   Archive,
+  ArrowRight,
   Check,
   ChevronDown,
   Plus,
@@ -108,17 +109,50 @@ function App() {
       </header>
 
       <main>
-        <section className="hero-section">
-          <div>
-            <p className="eyebrow"><Sparkles size={15} /> Your wardrobe</p>
-            <h1>Good morning.</h1>
-            <p className="subtitle">Keep track of what you own and what needs washing.</p>
-          </div>
-          <div className="summary">
-            <div><span className="summary-icon clean"><Check size={17} /></span><strong>{cleanCount}</strong><span>Clean</span></div>
-            <div><span className="summary-icon dirty"><WashingMachine size={17} /></span><strong>{dirtyCount}</strong><span>To wash</span></div>
-          </div>
-        </section>
+        {currentSection === 'dashboard' ? (
+          <section className="page-hero dashboard-hero">
+            <div className="hero-copy">
+              <p className="hero-eyebrow"><Sparkles size={15} /> A more thoughtful way to dress</p>
+              <h1>Your Wardrobe,<br />Smarter Every Day</h1>
+              <p className="hero-description">Make getting dressed feel effortless. Keep your favorite pieces organized and laundry right on track.</p>
+              <button type="button" className="hero-button" onClick={() => setCurrentSection('wardrobe')}>
+                Explore My Wardrobe <ArrowRight size={17} />
+              </button>
+            </div>
+            <div className="hero-side dashboard-hero-side" aria-label="Laundry overview">
+              <div className="hero-orbit"><span /><span /><span /></div>
+              <p className="hero-side-label">YOUR CLOSET AT A GLANCE</p>
+              <strong className="hero-total">{clothes.length.toString().padStart(2, '0')}</strong>
+              <span className="hero-total-caption">pieces in your wardrobe</span>
+              <div className="summary">
+                <div><span className="summary-icon clean"><Check size={17} /></span><strong>{cleanCount}</strong><span>Clean</span></div>
+                <div><span className="summary-icon dirty"><WashingMachine size={17} /></span><strong>{dirtyCount}</strong><span>To wash</span></div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section className="page-hero wardrobe-hero">
+            <div className="hero-copy">
+              <p className="hero-eyebrow"><Sparkles size={15} /> Thoughtfully yours</p>
+              <h1>Your Personal<br />Wardrobe</h1>
+              <p className="hero-description">Every piece, all in one place. Find what you love, keep it cared for, and make every outfit count.</p>
+              <button type="button" className="hero-button" onClick={() => setModalOpen(true)}>
+                <Plus size={17} /> Add Clothes
+              </button>
+            </div>
+            <div className="hero-side wardrobe-hero-side" aria-hidden="true">
+              <div className="wardrobe-art-circle circle-back" />
+              <div className="wardrobe-art-circle circle-front" />
+              <div className="wardrobe-art-card">
+                <span className="art-sparkle"><Sparkles size={17} /></span>
+                <Shirt className="art-shirt" strokeWidth={1.2} />
+                <span className="art-card-caption">THE PIECES<br />THAT FEEL LIKE YOU</span>
+              </div>
+              <span className="art-leaf leaf-one" />
+              <span className="art-leaf leaf-two" />
+            </div>
+          </section>
+        )}
 
         {error && <div className="alert" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')}><X size={16} /></button></div>}
 
